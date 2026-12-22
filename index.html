@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poster Studio – Cards, Wishes & News Posts</title>
+<style>
+:root{--p:#151c33;--b:#2a3558;--g:#ffd700;--t:#f1f5f9;--m:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,"Noto Sans Bengali","Segoe UI",sans-serif;background:radial-gradient(circle at 20% 0,#1a2a6c,#0b1020 45%,#1f0a24);color:var(--t);min-height:100vh;padding:14px}
+.wrap{max-width:1000px;margin:auto;display:grid;gap:14px}
+@media(min-width:860px){.wrap{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}.pv{position:sticky;top:14px}}
+h1{font-size:1.25rem;color:var(--g);margin-bottom:10px}
+.box{background:var(--p);border:1px solid var(--b);border-radius:16px;padding:14px}
+canvas{width:100%;height:auto;display:block;border-radius:12px;background:#000}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;padding:10px 4px;border-radius:10px;border:1px solid var(--b);background:#0f1530;color:var(--t);font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--g);color:#111;border-color:var(--g)}
+label{display:block;font-size:.78rem;color:var(--m);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--b);background:#0f1530;color:var(--t);font:inherit}
+textarea{min-height:84px;resize:vertical}
+input[type=range]{width:100%}
+input[type=color]{width:100%;height:38px;border:1px solid var(--b);border-radius:8px;background:#0f1530}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sw button{width:34px;height:34px;border-radius:50%;border:2px solid #fff4;cursor:pointer}
+h2{font-size:.95rem;margin:16px 0 2px;color:var(--g)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.acts button,.sm{padding:12px 6px;border-radius:12px;border:0;font-weight:700;cursor:pointer;font-size:.9rem}
+.acts button{background:var(--g);color:#111}
+.acts .wa{background:#25d366;color:#052e16}
+.sm{background:#0f1530;color:var(--t);border:1px solid var(--b);margin-top:8px;padding:8px 12px}
+.hint{font-size:.74rem;color:var(--m);margin-top:8px;line-height:1.4}
+#ban{display:none;background:#ffd70022;border:1px solid #ffd70066;border-radius:999px;padding:8px 14px;font-size:.85rem;margin-bottom:10px;text-align:center}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111c;border:1px solid var(--g);padding:10px 16px;border-radius:999px;font-size:.88rem;opacity:0;transition:.3s;pointer-events:none;max-width:92%;text-align:center}
+#toast.show{opacity:1}
+</style></head><body>
+<div class="wrap">
+ <div class="pv box">
+  <h1>🎨 Poster Studio</h1>
+  <div id="ban">Opened from a shared link. Edit it and make your own!</div>
+  <canvas id="cv" width="1080" height="1350"></canvas>
+  <div class="acts">
+   <button id="dl">⬇ Download</button><button id="sh">📤 Share</button>
+   <button id="cp">🔗 Copy link</button><button id="wa" class="wa">WhatsApp</button>
+  </div>
+  <p class="hint">Download/Share send the finished picture. The link carries text, colours and layout. Uploaded pictures can't fit inside a link, so use Download/Share for those (or paste a picture URL below).</p>
+ </div>
+ <div class="box">
+  <div class="tabs"><button data-t="card" class="on">🎴 Card</button><button data-t="wish">🎉 Wish</button><button data-t="news">📰 News</button></div>
+  <label>Headline</label><input type="text" id="h">
+  <label>Message / story</label><textarea id="b"></textarea>
+  <div class="row"><div><label>From / source</label><input type="text" id="f"></div><div><label>Small label</label><input type="text" id="x"></div></div>
+  <label>Date line (news, blank = today)</label><input type="text" id="d">
+  <h2>Picture</h2>
+  <label>Upload any picture</label><input type="file" id="pic" accept="image/*">
+  <label>…or picture URL (works inside the share link)</label><input type="text" id="iu" placeholder="https://…">
+  <button class="sm" id="rm">Remove picture</button>
+  <h2>Customise</h2>
+  <div class="row"><div><label>Size</label><select id="ar"><option value="1080">Square 1:1</option><option value="1350" selected>Post 4:5</option><option value="1920">Story 9:16</option></select></div>
+  <div><label>Font</label><select id="ft"><option value="sans">Clean</option><option value="serif">Classic</option><option value="bold">Heavy</option><option value="script">Script</option></select></div></div>
+  <div class="row"><div><label>Text align</label><select id="al"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select></div>
+  <div><label>Text size</label><input type="range" id="fs" min="60" max="150"></div></div>
+  <label>Picture darkness (card)</label><input type="range" id="ov" min="0" max="90">
+  <div class="row"><div><label>Background 1</label><input type="color" id="bg1"></div><div><label>Background 2</label><input type="color" id="bg2"></div>
+  <div><label>Text colour</label><input type="color" id="tc"></div><div><label>Accent colour</label><input type="color" id="ac"></div></div>
+  <div class="sw" id="sw"></div>
+  <p class="hint">Sample text is only a placeholder. Replace it with your own words, and only post news you have verified.</p>
+ </div>
+</div>
+<div id="toast"></div>
+<script>
+const $=i=>document.getElementById(i),cv=$("cv"),g=cv.getContext("2d");
+const PRE=[["#07122b","#3b0a18"],["#0f766e","#134e4a"],["#7c2d12","#f59e0b"],["#1e1b4b","#7c3aed"],["#111827","#374151"],["#be123c","#fb7185"],["#ffffff","#dbeafe"]];
+const FONTS={sans:'"Noto Sans Bengali","Hind Siliguri","Segoe UI",system-ui,sans-serif',serif:'"Noto Serif Bengali",Georgia,serif',bold:'"Arial Black","Noto Sans Bengali",Impact,sans-serif',script:'"Brush Script MT","Segoe Script",cursive'};
+const SAMPLE={
+ card:{h:"Merry Christmas & Happy New Year 2027",b:"Wishing you joy, health and happiness all year long. ✨",f:"Your Name",x:"Festive greetings"},
+ wish:{h:"Happy Birthday!",b:"May your day be filled with love, laughter and everything you wish for. 🎂",f:"With love, Your Name",x:"Special wishes"},
+ news:{h:"Local library opens new reading hall for students",b:"The new hall has 200 seats, free Wi-Fi and longer hours during exam season, officials said.",f:"Daily Update",x:"Breaking news"}};
+const D={tpl:"card",...SAMPLE.card,d:"",bg1:PRE[0][0],bg2:PRE[0][1],tc:"#ffffff",ac:"#ffd700",ft:"sans",fs:100,ar:1350,al:"center",ov:45,iu:""};
+let S={...D},IMG=null,W=1080,H=1350,AX=540,MW=900,FAM="";
+const NUM=["fs","ar","ov"],KEYS=["h","b","f","x","d","bg1","bg2","tc","ac","ft","al","fs","ov","ar","iu"];
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2800)}
+function rgb(h){const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]}
+function mix(a,b,t){const x=rgb(a),y=rgb(b);return`rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*t))})`}
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function cover(im,x,y,w,h){const s=Math.max(w/im.width,h/im.height),sw=w/s,sh=h/s;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h);g.restore()}
+function dot(x,y,r,c){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,"rgba(0,0,0,0)");g.save();g.globalAlpha=.3;g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r);g.restore()}
+function wrap(t,mw){const o=[];String(t).split("\n").forEach(p=>{let l="";p.split(" ").forEach(w=>{const z=l?l+" "+w:w;if(g.measureText(z).width>mw&&l){o.push(l);l=w}else l=z});o.push(l)});return o}
+function block(t,wt,sz,y,maxH,draw,col,glow){
+ if(!t)return 0;let s=sz,L,lh;
+ for(;;){g.font=`${wt} ${s}px ${FAM}`;L=wrap(t,MW);lh=s*1.28;if(L.length*lh<=maxH||s<=22)break;s-=3}
+ if(draw){g.fillStyle=col;if(glow){g.shadowColor=S.ac;g.shadowBlur=26}L.forEach((l,i)=>g.fillText(l,AX,y+s+i*lh-s*.05));g.shadowBlur=0}
+ return L.length*lh}
+function badge(t,y){g.font=`700 30px ${FAM}`;g.fillStyle=S.ac;if("letterSpacing"in g)g.letterSpacing="4px";g.fillText(t.toUpperCase(),AX,y+34);if("letterSpacing"in g)g.letterSpacing="0px"}
+function divider(y){const a=S.al==="center"?AX-150:S.al==="left"?AX:AX-300;g.strokeStyle=S.ac;g.lineWidth=4;g.beginPath();g.moveTo(a,y);g.lineTo(a+300,y);g.stroke()}
+
+function card(){
+ if(IMG){cover(IMG,0,0,W,H);g.fillStyle=`rgba(0,0,0,${S.ov/100})`;g.fillRect(0,0,W,H)}else{dot(W*.2,H*.15,380,S.ac);dot(W*.85,H*.85,420,"#fff")}
+ const px=60,py=100,pw=W-120,ph=H-200,k=S.fs/100;
+ rr(px,py,pw,ph,44);g.fillStyle="rgba(0,0,0,.30)";g.fill();g.strokeStyle=S.ac;g.lineWidth=6;g.stroke();
+ const av=ph-120-(S.f?230:0),bh=S.x?70:0,gap=60;
+ const th=block(S.h,"800",84*k,0,av*.42,false),bd=block(S.b,"500",42*k,0,av-bh-th-gap,false);
+ let y=py+60+Math.max(0,(av-bh-th-gap-bd)/2);
+ if(S.x){badge(S.x,y);y+=bh}
+ block(S.h,"800",84*k,y,av*.42,true,S.tc,true);y+=th;divider(y+gap/2);y+=gap;
+ block(S.b,"500",42*k,y,av-bh-th-gap,true,S.tc);
+ if(S.f){g.font=`600 28px ${FAM}`;g.fillStyle="#cbd5e1";g.fillText("FROM",AX,py+ph-150);block(S.f,"800",70*k,py+ph-130,110,true,S.ac,true)}
+}
+function wish(){
+ dot(W/2,H*.25,520,S.ac);const k=S.fs/100,R=H<1200?170:230,cy=130+R,cx=W/2;
+ g.save();g.beginPath();g.arc(cx,cy,R,0,7);g.clip();
+ if(IMG)cover(IMG,cx-R,cy-R,2*R,2*R);else{g.fillStyle="rgba(255,255,255,.08)";g.fillRect(cx-R,cy-R,2*R,2*R);g.font=`${R}px sans-serif`;g.textAlign="center";g.fillText("🎉",cx,cy+R*.35)}
+ g.restore();g.textAlign=S.al;g.strokeStyle=S.ac;g.lineWidth=10;g.beginPath();g.arc(cx,cy,R+4,0,7);g.stroke();
+ let y=cy+R+50;if(S.x){badge(S.x,y);y+=70}
+ const th=block(S.h,"800",96*k,y,H*.2,true,S.ac,true);y+=th+30;
+ block(S.b,"500",44*k,y,H-y-(S.f?250:130),true,S.tc);
+ if(S.f)block(S.f,"800",60*k,H-210,100,true,S.ac,true);
+}
+function news(){
+ const ih=Math.round(H*.4);
+ if(IMG)cover(IMG,0,0,W,ih);else{g.fillStyle="rgba(255,255,255,.06)";g.fillRect(0,0,W,ih);g.font=`900 220px ${FAM}`;g.textAlign="center";g.fillStyle="rgba(255,255,255,.1)";g.fillText("NEWS",W/2,ih/2+80);g.textAlign=S.al}
+ const m=mix(S.bg1,S.bg2,.4),f=g.createLinearGradient(0,ih-220,0,ih);f.addColorStop(0,"rgba(0,0,0,0)");f.addColorStop(1,m);g.fillStyle=f;g.fillRect(0,ih-220,W,220);
+ const k=S.fs/100,pt=(S.x||"BREAKING NEWS").toUpperCase();g.font=`800 32px ${FAM}`;const pw=g.measureText(pt).width+56;
+ rr(90,ih-36,pw,64,32);g.fillStyle=S.ac;g.fill();g.fillStyle="#111";g.textAlign="left";g.fillText(pt,118,ih+8);g.textAlign=S.al;
+ let y=ih+60;const th=block(S.h,"800",76*k,y,H*.26,true,S.tc);y+=th+30;
+ block(S.b,"400",40*k,y,H-y-170,true,"#cbd5e1");
+ g.fillStyle="rgba(0,0,0,.35)";g.fillRect(0,H-110,W,110);g.fillStyle=S.ac;g.fillRect(0,H-110,W,6);
+ g.textAlign="left";g.font=`700 32px ${FAM}`;g.fillStyle=S.tc;g.fillText(S.f||"",90,H-45);
+ g.textAlign="right";g.font=`500 28px ${FAM}`;g.fillStyle="#cbd5e1";
+ g.fillText(S.d||new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}),W-90,H-45);g.textAlign=S.al;
+}
+function render(){
+ W=1080;H=S.ar;cv.width=W;cv.height=H;FAM=FONTS[S.ft];AX=S.al==="center"?W/2:S.al==="left"?90:W-90;MW=W-180;
+ let bg;if(S.tpl==="news"){bg=g.createLinearGradient(0,0,0,H)}else bg=g.createLinearGradient(0,0,W,H);
+ bg.addColorStop(0,S.bg1);bg.addColorStop(1,S.bg2);g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.textAlign=S.al;g.textBaseline="alphabetic";({card,wish,news})[S.tpl]();
+}
+function sync(){KEYS.forEach(k=>$(k).value=S[k]);document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===S.tpl))}
+KEYS.forEach(k=>$(k).addEventListener(k==="iu"?"change":"input",()=>{S[k]=NUM.includes(k)?+$(k).value:$(k).value;if(k==="iu")loadUrl(S.iu);else render()}));
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+ const o=SAMPLE[S.tpl],n=SAMPLE[b.dataset.t];["h","b","f","x"].forEach(k=>{if(!S[k]||S[k]===o[k])S[k]=n[k]});
+ S.tpl=b.dataset.t;S.al=S.tpl==="news"?"left":"center";sync();render()});
+PRE.forEach(p=>{const b=document.createElement("button");b.style.background=`linear-gradient(135deg,${p[0]},${p[1]})`;b.title="Colour theme";
+ b.onclick=()=>{S.bg1=p[0];S.bg2=p[1];S.tc=p[0]==="#ffffff"?"#111827":"#ffffff";S.ac=p[0]==="#ffffff"?"#be123c":S.ac;sync();render()};$("sw").appendChild(b)});
+function setImg(src,cors){const i=new Image();if(cors)i.crossOrigin="anonymous";i.onload=()=>{IMG=i;render()};i.onerror=()=>toast("Couldn't load that picture. Try uploading the file instead.");i.src=src}
+function loadUrl(u){if(!u){IMG=null;render();return}setImg(u,true)}
+$("pic").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.iu="";$("iu").value="";setImg(r.result,false)};r.readAsDataURL(f)};
+$("rm").onclick=()=>{IMG=null;S.iu="";$("iu").value="";$("pic").value="";render()};
+function url(){const u=new URL(location.href);u.search="";u.hash="";const q=u.searchParams;Object.keys(D).forEach(k=>{if(S[k]!==D[k]||k==="tpl")q.set(k,S[k])});return u.toString()}
+function blob(){return new Promise(r=>cv.toBlob(r,"image/png"))}
+$("dl").onclick=async()=>{try{const b=await blob(),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`poster-${S.tpl}.png`;a.click();toast("🖼️ Picture downloaded!")}catch(e){toast("Download blocked by the picture's website. Upload the file instead.")}};
+function wa(){const t=`${S.h}\n\n${S.b}\n\n${S.f?"— "+S.f+"\n\n":""}Make your own: ${url()}`;window.open("https://api.whatsapp.com/send?text="+encodeURIComponent(t),"_blank","noopener,noreferrer")}
+$("wa").onclick=wa;
+$("sh").onclick=async()=>{try{const b=await blob(),f=new File([b],"poster.png",{type:"image/png"});
+ if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:`${S.h}\n${url()}`});else{toast("Sharing files isn't supported here. Opening WhatsApp with the text link.");wa()}}catch(e){}};
+$("cp").onclick=()=>{const u=url(),t=document.createElement("textarea");t.value=u;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();
+ try{document.execCommand("copy");toast(IMG&&!S.iu?"✅ Link copied (text & colours only, uploaded pictures aren't in links)":"✅ Link copied!")}catch(e){toast("Couldn't copy automatically")}document.body.removeChild(t)};
+const P=new URLSearchParams(location.search);let shared=false;
+Object.keys(D).forEach(k=>{if(P.has(k)){S[k]=NUM.includes(k)?+P.get(k):P.get(k);shared=true}});
+if(shared)$("ban").style.display="block";
+sync();render();if(S.iu)loadUrl(S.iu);
+</script></body></html>
